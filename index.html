@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroVision AI | Precision at the Frontline</title>
+    <meta name="description"
+        content="AI-Powered Clinical Decision Support Tool (CDST) for Modern Radiology. Precision at the frontline, confidence in decision-making.">
+
+    <!-- Google Fonts for typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* =========================================
+           CSS VARIABLES & RESET
+        ========================================= */
+        :root {
+            --primary: #0F4C81;
+            /* Deep Trust Blue */
+            --secondary: #0D9488;
+            /* Medical Teal/Cyan */
+            --dark: #1E293B;
+            /* Slate 800 */
+            --light-bg: #F8FAFC;
+            /* Slate 50 */
+            --white: #FFFFFF;
+            --text-main: #334155;
+            /* Slate 700 */
+            --text-light: #64748B;
+            /* Slate 500 */
+            --border: #E2E8F0;
+            --transition: all 0.3s ease-in-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px;
+            /* Accounts for sticky header */
+        }
+
+        body {
+            color: var(--text-main);
+            background-color: var(--light-bg);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            color: var(--dark);
+            line-height: 1.2;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* =========================================
+           LAYOUT UTILITIES
+        ========================================= */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-padding {
+            padding: 6rem 0;
+        }
+
+        .bg-white {
+            background-color: var(--white);
+        }
+
+        .bg-light {
+            background-color: var(--light-bg);
+        }
+
+        .bg-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .bg-primary h2,
+        .bg-primary h3,
+        .bg-primary p {
+            color: var(--white);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .section-header p {
+            font-size: 1.125rem;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .text-accent {
+            color: var(--secondary);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.875rem 2rem;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--secondary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: #0b7a70;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+        }
+
+        /* =========================================
+           ANIMATIONS
+        ========================================= */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Delay utilities for grid items */
+        .delay-1 {
+            transition-delay: 0.1s;
+        }
+
+        .delay-2 {
+            transition-delay: 0.2s;
+        }
+
+        .delay-3 {
+            transition-delay: 0.3s;
+        }
+
+        /* =========================================
+           NAVIGATION
+        ========================================= */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+            height: 80px;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-weight: 500;
+            color: var(--dark);
+            transition: var(--transition);
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover {
+            color: var(--secondary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        /* =========================================
+           HERO SECTION
+        ========================================= */
+        .hero {
+            height: 100vh;
+            min-height: 600px;
+            background: linear-gradient(rgba(15, 76, 129, 0.85), rgba(15, 76, 129, 0.95)), url('https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1920&q=80') center/cover;
+            display: flex;
+            align-items: center;
+            color: var(--white);
+            padding-top: 80px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: var(--white);
+            letter-spacing: -1px;
+        }
+
+        .hero h2 {
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: #E0F2FE;
+            margin-bottom: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-meta {
+            margin-top: 3rem;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* =========================================
+           THE PROBLEM
+        ========================================= */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .story-box {
+            background: var(--white);
+            padding: 3rem;
+            border-left: 4px solid #EF4444;
+            /* Red accent for the crisis */
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .story-box h3 {
+            color: #EF4444;
+            margin-bottom: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .stat-card-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+            background: #E0F2FE;
+            padding: 0.75rem;
+            border-radius: 8px;
+        }
+
+        /* =========================================
+           SOLUTION
+        ========================================= */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--white);
+            padding: 2.5rem 2rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+            border-color: var(--secondary);
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--light-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+
+        .value-prop {
+            margin-top: 4rem;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: var(--primary);
+            padding: 2rem;
+            background: #E0F2FE;
+            border-radius: 8px;
+        }
+
+        /* =========================================
+           MARKET & TECH (Split sections)
+        ========================================= */
+        .market-stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .big-stat h4 {
+            font-size: 3rem;
+            color: var(--secondary);
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .big-stat span {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .tech-image {
+            border-radius: 8px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .tech-list {
+            list-style: none;
+        }
+
+        .tech-list li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* =========================================
+           BUSINESS MODEL & INVESTMENT
+        ========================================= */
+        .investment-box {
+            background: var(--white);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .allocation-bar {
+            display: flex;
+            height: 24px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        .alloc-rd {
+            width: 40%;
+            background: var(--primary);
+        }
+
+        .alloc-reg {
+            width: 30%;
+            background: var(--secondary);
+        }
+
+        .alloc-infra {
+            width: 20%;
+            background: #3B82F6;
+        }
+
+        .alloc-ops {
+            width: 10%;
+            background: #94A3B8;
+        }
+
+        .allocation-legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .legend-item span {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        /* =========================================
+           FOOTER
+        ========================================= */
+        footer {
+            background: var(--dark);
+            color: var(--white);
+            padding: 4rem 0 2rem;
+            text-align: center;
+        }
+
+        footer p {
+            color: #94A3B8;
+        }
+
+        .contact-info {
+            margin: 2rem 0;
+            font-size: 1.25rem;
+        }
+
+        .contact-info a {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* =========================================
+           RESPONSIVE DESIGN
+        ========================================= */
+        @media (max-width: 992px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                /* Hide for mobile by default */
+                position: absolute;
+                top: 80px;
+                left: 0;
+                width: 100%;
+                background: var(--white);
+                flex-direction: column;
+                padding: 2rem;
+                box-shadow: 0 10px 10px rgba(0, 0, 0, 0.05);
+                text-align: center;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero h2 {
+                font-size: 1.2rem;
+            }
+
+            .section-padding {
+                padding: 4rem 0;
+            }
+
+            .market-stats {
+                flex-direction: column;
+                gap: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header>
+        <div class="container nav-container">
+            <div class="logo">
+                <span class="text-accent">●</span> NeuroVision AI
+            </div>
+            <nav>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#problem">The Problem</a></li>
+                    <li><a href="#solution">Solution</a></li>
+                    <li><a href="#market">Market</a></li>
+                    <li><a href="#tech">Technology</a></li>
+                    <li><a href="#business">Business Model</a></li>
+                    <li><a href="#investment">Investment</a></li>
+                    <li><a href="#contact" class="btn btn-primary" style="padding: 0.5rem 1rem; color: white;">Contact
+                            Us</a></li>
+                </ul>
+            </nav>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+        <div class="container fade-in">
+            <h1>Precision at the Frontline,<br><span class="text-accent">Confidence in Decision-Making</span></h1>
+            <h2>AI-Powered Clinical Decision Support Tool (CDST) for Modern Radiology</h2>
+            <a href="#solution" class="btn btn-primary">Discover the Solution</a>
+            <div class="hero-meta">
+                <p>Arman Pourmoghim | Founder & CEO<br>Winter 2026</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- THE PROBLEM SECTION -->
+    <section class="section-padding bg-white" id="problem">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>The Invisible Crisis</h2>
+                <p>When Fatigue Turns into Fatal Errors</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="story-box fade-in delay-1">
+                    <h3>A Human Story</h3>
+                    <p><strong>Sara, 42.</strong> A 3.2 cm tumor was missed in her initial scan. Her survival
+                        probability plummeted from 68% to 23%.</p>
+                    <p><strong>Why?</strong> Because she was the 111th patient that the radiologist had reviewed that
+                        single day.</p>
+                    <hr style="border:0; border-top: 1px solid var(--border); margin: 1.5rem 0;">
+                    <p style="margin-bottom: 0;"><strong>The Financial Impact:</strong> Late-stage cancer diagnosis
+                        results in a <strong>5x increase</strong> in treatment costs and significantly higher patient
+                        mortality rates.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card fade-in delay-2">
+                        <div class="stat-card-icon">🏥</div>
+                        <div>
+                            <h4>Severe Shortages</h4>
+                            <p class="text-light">In developing regions like Iran, there is only 1 radiologist for every
+                                50,000 people.</p>
+                        </div>
+                    </div>
+                    <div class="stat-card fade-in delay-3">
+                        <div class="stat-card-icon">⏱️</div>
+                        <div>
+                            <h4>Overwhelming Volume</h4>
+                            <p class="text-light">Radiologists must review and interpret a new medical image every 3 to
+                                4 seconds on average.</p>
+                        </div>
+                    </div>
+                    <div class="stat-card fade-in delay-1">
+                        <div class="stat-card-icon">⚠️</div>
+                        <div>
+                            <h4>Error Margins</h4>
+                            <p class="text-light">Diagnostic errors due to fatigue range from 3% to 30% of preventable
+                                misses.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOLUTION SECTION -->
+    <section class="section-padding bg-light" id="solution">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>The Indefatigable Co-Pilot</h2>
+                <p>We do not aim to replace clinicians; we provide the "second pair of eyes" that never experiences
+                    fatigue.</p>
+            </div>
+
+            <div class="grid-3">
+                <div class="feature-card fade-in delay-1">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Automated Triage</h3>
+                    <p>Dynamically prioritizes the clinical worklist. Critical, high-risk cases are automatically pushed
+                        to the top of the queue.</p>
+                </div>
+                <div class="feature-card fade-in delay-2">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Computer-Aided Detection</h3>
+                    <p>High-precision highlighting of subtle anomalies operating at expert-level accuracy.</p>
+                </div>
+                <div class="feature-card fade-in delay-3">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Frictionless Integration</h3>
+                    <p>Deployed as a seamless PACS plugin. Radiologists execute their workflow natively without learning
+                        new software.</p>
+                </div>
+            </div>
+
+            <div class="value-prop fade-in delay-1">
+                "We do not just optimize diagnostic turnaround times; we deliver <strong>peace of mind</strong> directly
+                to the clinician."
+            </div>
+        </div>
+    </section>
+
+    <!-- MARKET SECTION -->
+    <section class="section-padding bg-white" id="market">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>Bridging the AI Gap in Emerging Markets</h2>
+                <p>The global medical imaging AI market is projected to reach $14 Billion by 2030, yet Western players
+                    ignore high-growth MENA markets.</p>
+            </div>
+
+            <div class="market-stats fade-in delay-1">
+                <div class="big-stat">
+                    <h4>$14B</h4>
+                    <span>TAM (Global Market)</span>
+                </div>
+                <div class="big-stat">
+                    <h4>$510M</h4>
+                    <span>SAM (Middle East, Turkey, North Africa)</span>
+                </div>
+                <div class="big-stat">
+                    <h4>$4.2M</h4>
+                    <span>SOM (Target ARR in 5 Years)</span>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 4rem;">
+                <div class="fade-in delay-2">
+                    <h3>Our Strategic Advantage</h3>
+                    <p>Western competitors like Aidoc or Qure.ai are prohibitively expensive ($50k+) for local budgets.
+                        Their models lack calibration for regional demographics and require heavy server/latency
+                        requirements.</p>
+                    <p><strong>NeuroVision AI</strong> offers highly cost-effective pricing, calibration for MENA
+                        demographics, and a local rapid response SLA.</p>
+                </div>
+                <div class="fade-in delay-3">
+                    <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80"
+                        alt="Medical professional analyzing data" class="tech-image">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TECHNOLOGY SECTION -->
+    <section class="section-padding bg-primary" id="tech">
+        <div class="container">
+            <div class="grid-2">
+                <div class="fade-in delay-1">
+                    <img src="https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&w=800&q=80"
+                        alt="Medical imaging technology" class="tech-image">
+                </div>
+                <div class="fade-in delay-2">
+                    <h2>Rigorous Architecture, Proprietary Local Data</h2>
+                    <ul class="tech-list" style="margin-top: 2rem;">
+                        <li>
+                            <strong>Core Technical Stack:</strong> Built using state-of-the-art deep learning
+                            architectures (EfficientNet-V2, Vision Transformers), optimized for high-throughput CT and
+                            X-Ray analysis.
+                        </li>
+                        <li>
+                            <strong>Proprietary Data Moat:</strong> Trained on over 85,000 high-quality, fully annotated
+                            clinical images from local patient cohorts. Ensures high resilience on older-generation
+                            scanners common in developing markets.
+                        </li>
+                        <li>
+                            <strong>Confidence Alert Feature:</strong> Triggers a specialized alert for low-confidence
+                            edge cases to prompt closer human inspection, maintaining ultimate safety.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BUSINESS MODEL & ROADMAP SECTION -->
+    <section class="section-padding bg-light" id="business">
+        <div class="container">
+            <div class="section-header fade-in">
+                <h2>B2B SaaS Tailored for Regional Economics</h2>
+                <p>Shifting hospitals from CapEx to scalable OpEx.</p>
+            </div>
+
+            <div class="grid-3" style="margin-bottom: 5rem;">
+                <div class="feature-card fade-in delay-1">
+                    <h3>Revenue Streams</h3>
+                    <p>Annual Software Licensing + Priority Maintenance & Support fees.</p>
+                </div>
+                <div class="feature-card fade-in delay-2">
+                    <h3>Pricing Strategy</h3>
+                    <p><strong>$8,000 to $12,000</strong> annually per hospital. Less than 10% of a single radiologist's
+                        average annual compensation.</p>
+                </div>
+                <div class="feature-card fade-in delay-3">
+                    <h3>Land & Expand</h3>
+                    <p>3-Month Free Pilot ➔ Annual Commercial Conversion ➔ Up-selling Add-ons.</p>
+                </div>
+            </div>
+
+            <hr style="border:0; border-top: 1px solid var(--border); margin: 4rem 0;">
+
+            <div class="section-header fade-in">
+                <h2>The Adoption Path & Roadmap</h2>
+            </div>
+
+            <div class="grid-3">
+                <div class="story-box fade-in delay-1"
+                    style="border-left-color: var(--text-light); border-radius: 8px;">
+                    <h3>The Past (2025)</h3>
+                    <p>Developed the MVP, trained the model on 85,000 images, achieved 87% validation accuracy.</p>
+                </div>
+                <div class="story-box fade-in delay-2" style="border-left-color: var(--secondary); border-radius: 8px;">
+                    <h3>The Present (Early 2026)</h3>
+                    <p>Phase 1 Clinical Validation. Preparing regulatory dossiers for the Ministry of Health, finalizing
+                        negotiations for 2 active hospital pilots.</p>
+                </div>
+                <div class="story-box fade-in delay-3" style="border-left-color: var(--primary); border-radius: 8px;">
+                    <h3>The Future (Late 2026)</h3>
+                    <p><strong>Q2:</strong> Secure IMED registration.<br><strong>Q3:</strong> Convert first enterprise
+                        accounts.<br><strong>Q4:</strong> Regional Expansion (Turkey) & Initiate CE Mark.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INVESTMENT & TEAM SECTION -->
+    <section class="section-padding bg-white" id="investment">
+        <div class="container">
+            <div class="grid-2">
+
+                <!-- Team -->
+                <div class="fade-in delay-1">
+                    <h2>Agile, Founder-Led Execution</h2>
+                    <div class="stat-card" style="margin-top: 2rem;">
+                        <div>
+                            <h3 style="color: var(--primary);">Arman Pourmoghim</h3>
+                            <p style="font-weight: 500;">Founder & CEO</p>
+                            <ul style="padding-left: 1.5rem; margin-top: 1rem; color: var(--text-light);">
+                                <li><strong>Expertise:</strong> Bioinformatics & Machine Learning (AI).</li>
+                                <li><strong>Low Burn Rate:</strong> Capital leveraged directly for R&D.</li>
+                                <li><strong>High Agility:</strong> Feature deployment cycles executed in under 24 hours.
+                                </li>
+                                <li><strong>Advisory Network:</strong> Supported by 3 Senior Radiologists and 1 Business
+                                    Strategy Advisor.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Investment -->
+                <div class="investment-box fade-in delay-2">
+                    <h2 style="color: var(--primary); font-size: 2rem;">Pre-Seed Round</h2>
+                    <p style="font-size: 1.25rem; margin: 1rem 0;">Seeking <strong>$350,000</strong> to fund our next 18
+                        months of runway and scaling.</p>
+
+                    <div class="allocation-bar">
+                        <div class="alloc-rd" title="40% R&D"></div>
+                        <div class="alloc-reg" title="30% Regulatory & Data"></div>
+                        <div class="alloc-infra" title="20% Infrastructure"></div>
+                        <div class="alloc-ops" title="10% Operations"></div>
+                    </div>
+
+                    <div class="allocation-legend">
+                        <div class="legend-item"><span style="background: var(--primary);"></span>40% R&D</div>
+                        <div class="legend-item"><span style="background: var(--secondary);"></span>30% Regulatory/Data
+                        </div>
+                        <div class="legend-item"><span style="background: #3B82F6;"></span>20% Infrastructure</div>
+                        <div class="legend-item"><span style="background: #94A3B8;"></span>10% Operations</div>
+                    </div>
+
+                    <hr style="border:0; border-top: 1px solid var(--border); margin: 2rem 0;">
+
+                    <h4>Proposed Terms</h4>
+                    <p>Convertible Note | Valuation Cap: $2.5 Million | Discount Rate: 20%</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER / CONTACT -->
+    <footer id="contact">
+        <div class="container fade-in">
+            <h2>Let's build the future of medical diagnostics together.</h2>
+            <div class="contact-info">
+                <p><strong>Arman Pourmoghim</strong> - Founder & CEO</p>
+                <p><a href="mailto:armanpr10king@gmail.com">armanpr10king@gmail.com</a></p>
+                <p>(+98) 936 103 7754</p>
+            </div>
+            <p style="margin-top: 4rem; font-size: 0.875rem;">&copy; 2026 NeuroVision AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT FOR INTERACTIVITY -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // 1. Mobile Menu Toggle
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const navLinks = document.getElementById('navLinks');
+            const navItems = navLinks.querySelectorAll('a');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+
+            // Close mobile menu when clicking a link
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    if (navLinks.classList.contains('active')) {
+                        navLinks.classList.remove('active');
+                    }
+                });
+            });
+
+            // 2. Intersection Observer for Scroll Fade-In Animations
+            const fadeElements = document.querySelectorAll('.fade-in');
+
+            const appearOptions = {
+                threshold: 0.15,
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const appearOnScroll = new IntersectionObserver(function (entries, observer) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) {
+                        return;
+                    } else {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, appearOptions);
+
+            fadeElements.forEach(el => {
+                appearOnScroll.observe(el);
+            });
+
+        });
+    </script>
+</body>
+
+</html>
